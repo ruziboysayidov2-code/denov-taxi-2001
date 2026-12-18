@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AvtoYordam — avtomobilingiz uchun yordamchi</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#e5eaf2;--blue:#2457d6;--green:#12805c;--soft:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#173b9a,#2868e8);color:white;padding:24px 18px 30px}
+.wrap{max-width:1000px;margin:auto} .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:25px;font-weight:800;letter-spacing:.2px}.tag{opacity:.88;font-size:13px}
+select,input,button{font:inherit}select,input{border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink);width:100%;min-width:0}
+header select{width:auto;border:0;background:#fff;color:#172033}
+h1{font-size:clamp(23px,4vw,34px);margin:22px 0 6px}.sub{opacity:.9;margin:0}
+main{padding:18px; margin-top:-12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #1b31500a}
+.card h2{font-size:17px;margin:0 0 13px}.wide{grid-column:1/-1}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--blue)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f7f9fd;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:19px;display:block;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}.pill{display:inline-block;background:#e9f8f1;color:var(--green);border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.fields{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}main{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><div class="brand">🚘 AvtoYordam</div><div class="tag" data-i="tag">Barcha avtomobillar uchun yordamchi</div></div>
+ <select id="lang" aria-label="Language"><option value="uz">O‘zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
+ <h1 data-i="headline">Avtomobilingiz xarajatlarini boshqaring</h1><p class="sub" data-i="intro">Yoqilg‘i, ta’mirlash va kundalik xarajatlar — bir joyda.</p>
+</div></header>
+<main class="wrap"><div class="grid">
+<section class="card">
+ <h2 data-i="vehicle">🚗 Mening mashinam</h2>
+ <div class="fields">
+  <div><label data-i="makeLabel">Marka va model</label><input id="car" placeholder="Masalan: Chevrolet Gentra"></div>
+  <div><label data-i="yearLabel">Ishlab chiqarilgan yil</label><input id="year" type="number" min="1950" max="2035" placeholder="2020"></div>
+ </div><div class="actions"><button id="saveCar" data-i="save">Saqlash</button></div>
+ <p class="hint" id="carStatus" data-i="carHint">Mashina ma’lumotlari shu qurilmada saqlanadi.</p>
+</section>
+<section class="card">
+ <h2 data-i="summary">📊 Xarajatlar xulosasi</h2>
+ <div class="statgrid">
+  <div class="stat"><small data-i="fuelTotal">Yoqilg‘i jami</small><strong id="fuelSum">0 so‘m</strong></div>
+  <div class="stat"><small data-i="otherTotal">Boshqa xarajatlar</small><strong id="otherSum">0 so‘m</strong></div>
+  <div class="stat"><small data-i="allTotal">Umumiy xarajat</small><strong id="allSum">0 so‘m</strong></div>
+ </div><p class="hint" data-i="summaryHint">Hisoblar siz kiritgan yozuvlar asosida yangilanadi.</p>
+</section>
+<section class="card">
+ <h2 data-i="addFuel">⛽ Yoqilg‘i xarajatini qo‘shish</h2>
+ <div class="fields">
+  <div><label data-i="fuelType">Yoqilg‘i turi</label><select id="fuelType"><option value="Benzin">Benzin</option><option value="Gaz">Gaz</option><option value="Dizel">Dizel</option><option value="Elektr">Elektr quvvatlash</option></select></div>
+  <div><label data-i="date">Sana</label><input id="fuelDate" type="date"></div>
+  <div><label data-i="litres">Miqdor (litr/kWh)</label><input id="qty" type="number" min="0" step="0.01" placeholder="20"></div>
+  <div><label data-i="price">Jami narxi (so‘m)</label><input id="fuelCost" type="number" min="0" step="100" placeholder="300000"></div>
+ </div><div class="actions"><button id="addFuelBtn" data-i="add">Qo‘shish</button></div>
+ <p class="hint" data-i="fuelHint">Hozircha narxni o‘zingiz kiritasiz; avtomatik zapravka narxlari ulanmagan.</p>
+</section>
+<section class="card">
+ <h2 data-i="addExpense">🧾 Boshqa xarajat qo‘shish</h2>
+ <div class="fields">
+  <div><label data-i="category">Xarajat turi</label><select id="category"><option value="Moy/filtr">Moy / filtr</option><option value="Ta’mirlash">Ta’mirlash</option><option value="Shina">Shina</option><option value="Yuvish">Avtoyuvish</option><option value="Sug‘urta">Sug‘urta</option><option value="Boshqa">Boshqa</option></select></div>
+  <div><label data-i="expenseDate">Sana</label><input id="expenseDate" type="date"></div>
+  <div><label data-i="expenseAmount">Summa (so‘m)</label><input id="expenseAmount" type="number" min="0" step="100" placeholder="150000"></div>
+  <div><label data-i="note">Izoh (ixtiyoriy)</label><input id="note" placeholder="Masalan: moy almashtirildi"></div>
+ </div><div class="actions"><button id="addExpenseBtn" data-i="add">Qo‘shish</button></div>
+</section>
+<section class="card wide">
+ <h2 data-i="history">📚 Xarajatlar tarixi</h2><div id="history" class="empty" data-i="empty">Hozircha yozuv yo‘q. Birinchi xarajatingizni qo‘shing.</div>
+ <div class="actions"><button class="secondary" id="clear" data-i="clear">Barcha yozuvlarni o‘chirish</button></div>
+ <p class="hint" data-i="privacy">Eslatma: ma’lumotlar faqat shu brauzer/qurilmada saqlanadi. Bu hali onlayn akkaunt yoki serverga ulangan xizmat emas.</p>
+</section>
+<section class="card wide">
+ <h2 data-i="next">🛠 Keyingi bosqichlarda</h2>
+ <div class="fields"><div><span class="pill" data-i="planned">Rejada</span><p data-i="planned1">Moy va filtr almashtirish eslatmalari</p></div><div><span class="pill" data-i="planned">Rejada</span><p data-i="planned2">Usta, avtoservis va evakuator qidirish</p></div><div><span class="pill" data-i="planned">Rejada</span><p data-i="planned3">Nosozlik alomatlari bo‘yicha ma’lumot</p></div><div><span class="pill" data-i="planned">Rejada</span><p data-i="planned4">Pullik qo‘shimcha imkoniyatlar</p></div></div>
+</section>
+</div></main>
+<footer>AvtoYordam — 1.0 sinov namunasi · Fikr va takliflar asosida rivojlantiriladi</footer>
+<script>
+const translations={
+uz:{tag:"Barcha avtomobillar uchun yordamchi",headline:"Avtomobilingiz xarajatlarini boshqaring",intro:"Yoqilg‘i, ta’mirlash va kundalik xarajatlar — bir joyda.",vehicle:"🚗 Mening mashinam",makeLabel:"Marka va model",yearLabel:"Ishlab chiqarilgan yil",save:"Saqlash",carHint:"Mashina ma’lumotlari shu qurilmada saqlanadi.",summary:"📊 Xarajatlar xulosasi",fuelTotal:"Yoqilg‘i jami",otherTotal:"Boshqa xarajatlar",allTotal:"Umumiy xarajat",summaryHint:"Hisoblar siz kiritgan yozuvlar asosida yangilanadi.",addFuel:"⛽ Yoqilg‘i xarajatini qo‘shish",fuelType:"Yoqilg‘i turi",date:"Sana",litres:"Miqdor (litr/kWh)",price:"Jami narxi (so‘m)",add:"Qo‘shish",fuelHint:"Hozircha narxni o‘zingiz kiritasiz; avtomatik zapravka narxlari ulanmagan.",addExpense:"🧾 Boshqa xarajat qo‘shish",category:"Xarajat turi",expenseDate:"Sana",expenseAmount:"Summa (so‘m)",note:"Izoh (ixtiyoriy)",history:"📚 Xarajatlar tarixi",empty:"Hozircha yozuv yo‘q. Birinchi xarajatingizni qo‘shing.",clear:"Barcha yozuvlarni o‘chirish",privacy:"Eslatma: ma’lumotlar faqat shu brauzer/qurilmada saqlanadi. Bu hali onlayn akkaunt yoki serverga ulangan xizmat emas.",next:"🛠 Keyingi bosqichlarda",planned:"Rejada",planned1:"Moy va filtr almashtirish eslatmalari",planned2:"Usta, avtoservis va evakuator qidirish",planned3:"Nosozlik alomatlari bo‘yicha ma’lumot",planned4:"Pullik qo‘shimcha imkoniyatlar",saved:"Mashina ma’lumoti saqlandi.",need:"Iltimos, kerakli maydonlarni to‘ldiring.",deleted:"Yozuvlar o‘chirildi.",type:"Turi",amount:"Summa",remove:"O‘chirish",fuel:"Yoqilg‘i"},
+ru:{tag:"Помощник для всех автомобилей",headline:"Контролируйте расходы на автомобиль",intro:"Топливо, ремонт и ежедневные расходы — в одном месте.",vehicle:"🚗 Мой автомобиль",makeLabel:"Марка и модель",yearLabel:"Год выпуска",save:"Сохранить",carHint:"Данные автомобиля хранятся на этом устройстве.",summary:"📊 Сводка расходов",fuelTotal:"Всего на топливо",otherTotal:"Другие расходы",allTotal:"Общие расходы",summaryHint:"Суммы обновляются на основе добавленных записей.",addFuel:"⛽ Добавить расходы на топливо",fuelType:"Тип топлива",date:"Дата",litres:"Количество (л/кВт·ч)",price:"Общая стоимость (сум)",add:"Добавить",fuelHint:"Пока стоимость вводится вручную; цены АЗС не подключены.",addExpense:"🧾 Добавить другой расход",category:"Тип расхода",expenseDate:"Дата",expenseAmount:"Сумма (сум)",note:"Примечание (необязательно)",history:"📚 История расходов",empty:"Записей пока нет. Добавьте первый расход.",clear:"Удалить все записи",privacy:"Данные хранятся только в этом браузере/устройстве. Это пока не онлайн-сервис с аккаунтом или сервером.",next:"🛠 В следующих версиях",planned:"В планах",planned1:"Напоминания о замене масла и фильтров",planned2:"Поиск мастеров, автосервисов и эвакуаторов",planned3:"Информация о симптомах неисправностей",planned4:"Платные дополнительные функции",saved:"Данные автомобиля сохранены.",need:"Пожалуйста, заполните необходимые поля.",deleted:"Записи удалены.",type:"Тип",amount:"Сумма",remove:"Удалить",fuel:"Топливо"},
+en:{tag:"An assistant for every vehicle",headline:"Manage your vehicle expenses",intro:"Fuel, repairs and daily costs — all in one place.",vehicle:"🚗 My vehicle",makeLabel:"Make and model",yearLabel:"Year",save:"Save",carHint:"Vehicle details are stored on this device.",summary:"📊 Expense summary",fuelTotal:"Total fuel",otherTotal:"Other expenses",allTotal:"Total expenses",summaryHint:"Totals update based on the records you add.",addFuel:"⛽ Add fuel expense",fuelType:"Fuel type",date:"Date",litres:"Quantity (litres/kWh)",price:"Total cost (UZS)",add:"Add",fuelHint:"For now, enter prices manually; live fuel-station prices are not connected.",addExpense:"🧾 Add another expense",category:"Expense type",expenseDate:"Date",expenseAmount:"Amount (UZS)",note:"Note (optional)",history:"📚 Expense history",empty:"No records yet. Add your first expense.",clear:"Delete all records",privacy:"Data is stored only in this browser/device. This is not yet an online service with accounts or a server.",next:"🛠 Planned for later",planned:"Planned",planned1:"Oil and filter change reminders",planned2:"Find mechanics, repair shops and towing",planned3:"Information about fault symptoms",planned4:"Optional paid features",saved:"Vehicle details saved.",need:"Please complete the required fields.",deleted:"Records deleted.",type:"Type",amount:"Amount",remove:"Delete",fuel:"Fuel"}
+};
+const $=id=>document.getElementById(id);let lang="uz";
+let records=JSON.parse(localStorage.getItem("avtoyordam_records")||"[]");
+let carData=JSON.parse(localStorage.getItem("avtoyordam_car")||"{}");
+const money=n=>new Intl.NumberFormat(lang==="en"?"en-US":lang==="ru"?"ru-RU":"uz-UZ").format(n)+" so‘m";
+function t(k){return translations[lang][k]||k}
+function applyLang(){lang=$("lang").value;document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));render()}
+function save(){localStorage.setItem("avtoyordam_records",JSON.stringify(records));localStorage.setItem("avtoyordam_car",JSON.stringify(carData))}
+function render(){
+ let f=records.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.amount,0),o=records.filter(x=>x.kind==="other").reduce((a,x)=>a+x.amount,0);
+ $("fuelSum").textContent=money(f);$("otherSum").textContent=money(o);$("allSum").textContent=money(f+o);
+ $("history").innerHTML="";
+ if(!records.length){$("history").textContent=t("empty");$("history").className="empty";return}
+ $("history").className="";
+ let table=document.createElement("table");table.innerHTML="<thead><tr><th>"+t("date")+"</th><th>"+t("type")+"</th><th>"+t("amount")+"</th><th></th></tr></thead>";
+ let body=document.createElement("tbody");
+ records.slice().reverse().forEach((r,idx)=>{let tr=document.createElement("tr");let cells=[r.date,r.label,money(r.amount)];cells.forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.appendChild(td)});let td=document.createElement("td"),b=document.createElement("button");b.className="secondary";b.textContent="×";b.title=t("remove");b.onclick=()=>{records.splice(records.length-1-idx,1);save();render()};td.appendChild(b);tr.appendChild(td);body.appendChild(tr)});
+ table.appendChild(body);$("history").appendChild(table)
+}
+$("lang").addEventListener("change",applyLang);
+$("saveCar").onclick=()=>{carData={name:$("car").value.trim(),year:$("year").value};save();$("carStatus").textContent=t("saved")};
+$("addFuelBtn").onclick=()=>{let q=+$("qty").value,a=+$("fuelCost").value;if(!q||!a||a<0){alert(t("need"));return}records.push({kind:"fuel",date:$("fuelDate").value||new Date().toISOString().slice(0,10),label:$("fuelType").value+" · "+q,amount:a});save();$("qty").value="";$("fuelCost").value="";render()};
+$("addExpenseBtn").onclick=()=>{let a=+$("expenseAmount").value;if(!a||a<0){alert(t("need"));return}records.push({kind:"other",date:$("expenseDate").value||new Date().toISOString().slice(0,10),label:$("category").value+( $("note").value.trim()?" · "+$("note").value.trim():""),amount:a});save();$("expenseAmount").value="";$("note").value="";render()};
+$("clear").onclick=()=>{if(confirm(t("clear")+"?")){records=[];save();render()}};
+$("car").value=carData.name||"";$("year").value=carData.year||"";
+["fuelDate","expenseDate"].forEach(id=>$(id).value=new Date().toISOString().slice(0,10));
+applyLang();
+</script>
+</body></html>
