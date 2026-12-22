@@ -1,4 +1,104 @@
 
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DENOV TAXI 2001</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:white;font-family:Arial,sans-serif}
+header{background:#ffcc00;color:#111;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:27px;font-weight:900}
+header p{margin:7px 0 0}
+main{max-width:500px;margin:auto;padding:15px}
+.card{background:#292929;padding:18px;border-radius:14px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px;color:#ffcc00}
+input{width:100%;padding:14px;border:0;border-radius:8px;margin:7px 0;background:#eee;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:9px;margin-top:9px;font-size:16px;font-weight:bold;cursor:pointer}
+.yellow{background:#ffcc00;color:#111}
+.green{background:#20a45a;color:white}
+.red{background:#d83b3b;color:white}
+.dark{background:#444;color:white}
+.price{text-align:center;font-size:36px;color:#ffcc00;font-weight:bold;margin:15px}
+.info{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #444}
+.small{color:#bbb;font-size:13px;text-align:center}
+button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<header>
+<h1>🚕 DENOV TAXI 2001</h1>
+<p>Denov shahri va tumani bo‘ylab xizmat</p>
+</header>
+<main>
+<div class="card">
+<h2>👨‍✈️ Haydovchi</h2>
+<div class="info"><span>Ism</span><b>Ruziboy</b></div>
+<div class="info"><span>Avtomobil</span><b>Oq Gentra</b></div>
+<div class="info"><span>Park ulushi</span><b>10%</b></div>
+</div>
+
+<div class="card">
+<h2>📍 Yo‘lovchi manzili</h2>
+<input id="destination" placeholder="Manzilni kiriting">
+<button class="dark" onclick="navigate()">🧭 Navigatorni ochish</button>
+</div>
+
+<div class="card">
+<h2>💰 GPS TAKSIMETR</h2>
+<div class="price" id="price">4 000 so‘m</div>
+<div class="info"><span>Masofa</span><b id="distance">0.00 km</b></div>
+<div class="info"><span>Safar vaqti</span><b id="duration">0 daqiqa</b></div>
+<div class="info"><span>Kutish vaqti</span><b id="waiting">0 daqiqa</b></div>
+<button class="green" id="start" onclick="startTrip()">▶ SAFARNI BOSHLASH</button>
+<button class="yellow" id="wait" onclick="toggleWait()" disabled>⏸ KUTISHNI BOSHLASH</button>
+<button class="red" id="finish" onclick="finishTrip()" disabled>■ SAFARNI YAKUNLASH</button>
+<p class="small" id="status">Safar boshlanishini kutmoqda</p>
+</div>
+
+<div class="card">
+<h2>📊 Hisob-kitob</h2>
+<div class="info"><span>Haydovchi 90%</span><b id="driver">0 so‘m</b></div>
+<div class="info"><span>Park 10%</span><b id="park">0 so‘m</b></div>
+<div class="info"><span>Haydovchi balansi</span><b id="balance">0 so‘m</b></div>
+</div>
+
+<div class="card">
+<h2>📋 Tariflar</h2>
+<div class="info"><span>Boshlang‘ich narx</span><b>4 000 so‘m</b></div>
+<div class="info"><span>1 kilometr</span><b>2 500 so‘m</b></div>
+<div class="info"><span>1 daqiqa kutish</span><b>600 so‘m</b></div>
+</div>
+</main>
+
+<footer style="text-align:center;color:#999;padding:20px">
+DENOV TAXI 2001 © 2026<br>
+Bugun g‘oya, ertaga katta biznes!
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let active=false,waiting=false,watch=null;
+let distance=0,startTime=0,waitStart=0,waitSeconds=0;
+let lastPoint=null,timer=null;
+let balance=Number(localStorage.getItem('driverBalance')||0);
+let parkBalance=Number(localStorage.getItem('parkBalance')||0);
+
+function money(n){
+ return Math.round(n/100)*100;
+}
+function fmt(n){
+ return Math.round(n).toLocaleString('uz-UZ')+' so‘m';
+}
+function haversine(a,b){
+ const R=6371000;
+ const rad=x=>x*Math.PI/180;
+ const d1=rad(b.lat-a.lat);
+ const d2=rad(b.lon-a.lon);
+ const x=Math.sin(d1/2)**2+
+ Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*
+ Math.sin(d2/2)**2;
  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
 function waitTotal(){
@@ -26,8 +126,12 @@ function startTrip(){
  }
  $('status').textContent='GPS aniqlanmoqda...';
  navigator.geolocation.getCurrentPosition(pos=>{
-  distance=0;waitSeconds=0;waiting=false;lastPoint=null;
-  startTime=Date.now();active=true;
+  distance=0;
+  waitSeconds=0;
+  waiting=false;
+  lastPoint=null;
+  startTime=Date.now();
+  active=true;
   $('start').disabled=true;
   $('finish').disabled=false;
   $('wait').disabled=false;
@@ -40,23 +144,36 @@ function startTrip(){
     let d=haversine(lastPoint,point);
     if(d>5&&d<500)distance+=d/1000;
    }
-   lastPoint=point;update();
-  },e=>{$('status').textContent='GPS xatosi: '+e.message},
-  {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
-  timer=setInterval(update,1000);update();
+   lastPoint=point;
+   update();
+  },e=>{
+   $('status').textContent='GPS xatosi: '+e.message;
+  },{
+   enableHighAccuracy:true,
+   maximumAge:1000,
+   timeout:15000
+  });
+  timer=setInterval(update,1000);
+  update();
  },e=>{
   $('status').textContent='GPS ruxsatini yoqing: '+e.message;
- },{enableHighAccuracy:true,timeout:15000});
+ },{
+  enableHighAccuracy:true,
+  timeout:15000
+ });
 }
 function toggleWait(){
  if(!active)return;
  if(!waiting){
-  waiting=true;waitStart=Date.now();lastPoint=null;
+  waiting=true;
+  waitStart=Date.now();
+  lastPoint=null;
   $('wait').textContent='▶ KUTISHNI TUGATISH';
   $('status').textContent='Kutish hisoblanmoqda';
  }else{
   waitSeconds+=Date.now()-waitStart;
-  waiting=false;lastPoint=null;
+  waiting=false;
+  lastPoint=null;
   $('wait').textContent='⏸ KUTISHNI BOSHLASH';
   $('status').textContent='Safar davom etmoqda';
  }
@@ -64,9 +181,15 @@ function toggleWait(){
 }
 function finishTrip(){
  if(!active)return;
- if(waiting){waitSeconds+=Date.now()-waitStart;waiting=false;}
+ if(waiting){
+  waitSeconds+=Date.now()-waitStart;
+  waiting=false;
+ }
  active=false;
- if(watch!==null)navigator.geolocation.clearWatch(watch);
+ if(watch!==null){
+  navigator.geolocation.clearWatch(watch);
+  watch=null;
+ }
  clearInterval(timer);
  let fare=total();
  let park=money(fare*0.10);
@@ -87,11 +210,18 @@ function finishTrip(){
 }
 function navigate(){
  let destination=$('destination').value.trim();
- if(!destination){alert('Manzilni kiriting');return;}
- window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination),'_blank');
+ if(!destination){
+  alert('Manzilni kiriting');
+  return;
+ }
+ window.open(
+ 'https://www.google.com/maps/dir/?api=1&destination='+
+ encodeURIComponent(destination),'_blank'
+ );
 }
 $('balance').textContent=fmt(balance);
 $('park').textContent=fmt(parkBalance);
 </script>
 </body>
 </html>
+
