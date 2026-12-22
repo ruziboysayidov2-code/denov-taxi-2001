@@ -1,1 +1,97 @@
 
+ return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function waitTotal(){
+ return waitSeconds+(waiting?Date.now()-waitStart:0);
+}
+function total(){
+ let mins=Math.floor(waitTotal()/60000);
+ return money(4000+distance*2500+mins*600);
+}
+function update(){
+ let seconds=active?Math.floor((Date.now()-startTime)/1000):0;
+ $('price').textContent=fmt(total());
+ $('distance').textContent=distance.toFixed(2)+' km';
+ $('duration').textContent=Math.floor(seconds/60)+' daqiqa';
+ $('waiting').textContent=Math.floor(waitTotal()/60000)+' daqiqa';
+}
+function startTrip(){
+ if(balance<=-5000){
+ $('status').textContent='Balansni to‘ldiring. Safar vaqtincha to‘xtatilgan.';
+ return;
+ }
+ if(!navigator.geolocation){
+ $('status').textContent='Telefon GPS xizmatini qo‘llamaydi.';
+ return;
+ }
+ $('status').textContent='GPS aniqlanmoqda...';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  distance=0;waitSeconds=0;waiting=false;lastPoint=null;
+  startTime=Date.now();active=true;
+  $('start').disabled=true;
+  $('finish').disabled=false;
+  $('wait').disabled=false;
+  $('status').textContent='Safar boshlandi. GPS ishlayapti.';
+  watch=navigator.geolocation.watchPosition(p=>{
+   if(!active||waiting)return;
+   if(p.coords.accuracy>50)return;
+   let point={lat:p.coords.latitude,lon:p.coords.longitude};
+   if(lastPoint){
+    let d=haversine(lastPoint,point);
+    if(d>5&&d<500)distance+=d/1000;
+   }
+   lastPoint=point;update();
+  },e=>{$('status').textContent='GPS xatosi: '+e.message},
+  {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+  timer=setInterval(update,1000);update();
+ },e=>{
+  $('status').textContent='GPS ruxsatini yoqing: '+e.message;
+ },{enableHighAccuracy:true,timeout:15000});
+}
+function toggleWait(){
+ if(!active)return;
+ if(!waiting){
+  waiting=true;waitStart=Date.now();lastPoint=null;
+  $('wait').textContent='▶ KUTISHNI TUGATISH';
+  $('status').textContent='Kutish hisoblanmoqda';
+ }else{
+  waitSeconds+=Date.now()-waitStart;
+  waiting=false;lastPoint=null;
+  $('wait').textContent='⏸ KUTISHNI BOSHLASH';
+  $('status').textContent='Safar davom etmoqda';
+ }
+ update();
+}
+function finishTrip(){
+ if(!active)return;
+ if(waiting){waitSeconds+=Date.now()-waitStart;waiting=false;}
+ active=false;
+ if(watch!==null)navigator.geolocation.clearWatch(watch);
+ clearInterval(timer);
+ let fare=total();
+ let park=money(fare*0.10);
+ let driver=fare-park;
+ balance-=park;
+ parkBalance+=park;
+ localStorage.setItem('driverBalance',balance);
+ localStorage.setItem('parkBalance',parkBalance);
+ $('driver').textContent=fmt(driver);
+ $('park').textContent=fmt(park);
+ $('balance').textContent=fmt(balance);
+ $('status').textContent='Safar tugadi. Jami: '+fmt(fare);
+ $('start').disabled=false;
+ $('finish').disabled=true;
+ $('wait').disabled=true;
+ $('wait').textContent='⏸ KUTISHNI BOSHLASH';
+ update();
+}
+function navigate(){
+ let destination=$('destination').value.trim();
+ if(!destination){alert('Manzilni kiriting');return;}
+ window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination),'_blank');
+}
+$('balance').textContent=fmt(balance);
+$('park').textContent=fmt(parkBalance);
+</script>
+</body>
+</html>
